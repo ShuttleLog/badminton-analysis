@@ -163,22 +163,52 @@
       </div>
     </section>
 
-    <!-- 분석 -->
-    <section id="section-analysis" class="hidden">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">파트너 분석</h3>
-          <select id="partnerPlayer" onchange="renderPartnerAnalysis()" class="w-full border rounded p-2 mb-3 bg-white"></select>
-          <div id="partnerResult" class="text-sm"></div>
-        </div>
+<!-- 분석 -->
+<section id="section-analysis" class="hidden space-y-4">
+  <div class="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between items-center gap-3">
+    <div>
+      <h2 class="font-bold text-lg">내 경기 종합 분석</h2>
+      <p class="text-xs text-slate-500">팀 포지션을 제외한 전반적 경기 결과·흐름·조합 분석</p>
+    </div>
+    <div class="flex items-center gap-2 min-w-[240px]">
+      <label for="myPlayerSelect" class="text-sm font-medium shrink-0">내 선수</label>
+      <select id="myPlayerSelect" onchange="onMyPlayerChange()" class="w-full border rounded p-2 bg-white text-sm"></select>
+    </div>
+  </div>
 
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">상대 전적</h3>
-          <select id="headPlayer" onchange="renderHeadToHead()" class="w-full border rounded p-2 mb-3 bg-white"></select>
-          <div id="headResult" class="text-sm"></div>
-        </div>
-      </div>
-    </section>
+  <!-- 종합 요약 -->
+  <div id="mySummaryCards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+
+  <!-- 최근 폼 & 점수 차 패턴 -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white rounded-xl shadow p-4">
+      <h3 class="font-bold mb-3">최근 폼 추이</h3>
+      <div id="recentFormResult" class="text-sm space-y-2"></div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4">
+      <h3 class="font-bold mb-3">점수 차 패턴 (접전 / 일반 / 큰 점수 차)</h3>
+      <div id="marginPatternResult" class="text-sm space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 파트너 전적 & 상대 전적 -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-white rounded-xl shadow p-4">
+      <h3 class="font-bold mb-3">내 파트너별 전적</h3>
+      <div id="myPartnerResult" class="text-sm"></div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4">
+      <h3 class="font-bold mb-3">내 상대 선수별 전적</h3>
+      <div id="myOpponentResult" class="text-sm"></div>
+    </div>
+  </div>
+
+  <!-- 월별 추이 -->
+  <div class="bg-white rounded-xl shadow p-4">
+    <h3 class="font-bold mb-3">월별 경기 추이</h3>
+    <div id="monthlyTrendResult" class="text-sm"></div>
+  </div>
+</section>
   </main>
 
   <script>
