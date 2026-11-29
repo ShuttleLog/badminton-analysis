@@ -315,21 +315,22 @@
       );
     }
 
-    function updatePlayerDropdowns() {
-    const activePlayers = players
-      .filter(p => p.active)
-      .sort((a, b) => b.name.localeCompare(a.name, 'ko'));
-    const matchOptions =
-      '<option value="">선수 선택</option>' +
-      activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
+function updatePlayerDropdowns() {
+  const activePlayers = players
+    .filter(p => p.active)
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko')); // 이름 오름차순 (ㄱ → ㅎ, A → Z)
 
-    document.querySelectorAll('.player-select').forEach(select => {
-      const prev = select.value;
-      select.innerHTML = matchOptions;
-      if (activePlayers.some(p => p.id === prev)) {
-        select.value = prev;
-      }
-    });
+  const matchOptions =
+    '<option value="">선수 선택</option>' +
+    activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
+
+  document.querySelectorAll('.player-select').forEach(select => {
+    const prev = select.value;
+    select.innerHTML = matchOptions;
+    if (activePlayers.some(p => p.id === prev)) {
+      select.value = prev;
+    }
+  });
 
       const analysisOptions =
         '<option value="">선수 선택</option>' +
