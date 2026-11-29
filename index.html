@@ -316,18 +316,20 @@
     }
 
     function updatePlayerDropdowns() {
-      const activePlayers = players.filter(p => p.active);
-      const matchOptions =
-        '<option value="">선수 선택</option>' +
-        activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
+    const activePlayers = players
+      .filter(p => p.active)
+      .sort((a, b) => b.name.localeCompare(a.name, 'ko'));
+    const matchOptions =
+      '<option value="">선수 선택</option>' +
+      activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
 
-      document.querySelectorAll('.player-select').forEach(select => {
-        const prev = select.value;
-        select.innerHTML = matchOptions;
-        if (activePlayers.some(p => p.id === prev)) {
-          select.value = prev;
-        }
-      });
+    document.querySelectorAll('.player-select').forEach(select => {
+      const prev = select.value;
+      select.innerHTML = matchOptions;
+      if (activePlayers.some(p => p.id === prev)) {
+        select.value = prev;
+      }
+    });
 
       const analysisOptions =
         '<option value="">선수 선택</option>' +
