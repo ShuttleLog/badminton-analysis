@@ -139,7 +139,7 @@
               <option value="C">C조</option>
               <option value="D">D조</option>
             </select>
-            <input id="pBirth" type="number" min="1940" max="2025" placeholder="생년 (예: 1981)" required class="border rounded p-2" />
+            <input id="pBirth" type="number" min="1940" max="2030" placeholder="생년 (예: 1981)" required class="border rounded p-2" />
             <select id="pGender" class="border rounded p-2 bg-white">
               <option value="남">남</option>
               <option value="여">여</option>
@@ -163,60 +163,62 @@
       </div>
     </section>
 
-<!-- 분석 -->
-<section id="section-analysis" class="hidden space-y-4">
-  <div class="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between items-center gap-3">
-    <div>
-      <h2 class="font-bold text-lg">내 경기 종합 분석</h2>
-      <p class="text-xs text-slate-500">팀 포지션을 제외한 전반적 경기 결과·흐름·조합 분석</p>
-    </div>
-    <div class="flex items-center gap-2 min-w-[240px]">
-      <label for="myPlayerSelect" class="text-sm font-medium shrink-0">내 선수</label>
-      <select id="myPlayerSelect" onchange="onMyPlayerChange()" class="w-full border rounded p-2 bg-white text-sm"></select>
-    </div>
-  </div>
+    <!-- 분석 -->
+    <section id="section-analysis" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="font-bold text-lg">내 경기 종합 분석</h2>
+          <p class="text-xs text-slate-500">팀 포지션을 제외한 전반적 경기 결과·흐름·조합 분석</p>
+        </div>
+        <div class="flex items-center gap-2 min-w-[240px]">
+          <label for="myPlayerSelect" class="text-sm font-medium shrink-0">내 선수</label>
+          <select id="myPlayerSelect" onchange="onMyPlayerChange()" class="w-full border rounded p-2 bg-white text-sm"></select>
+        </div>
+      </div>
 
-  <!-- 종합 요약 -->
-  <div id="mySummaryCards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+      <!-- 종합 요약 -->
+      <div id="mySummaryCards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
 
-  <!-- 최근 폼 & 점수 차 패턴 -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="bg-white rounded-xl shadow p-4">
-      <h3 class="font-bold mb-3">최근 폼 추이</h3>
-      <div id="recentFormResult" class="text-sm space-y-2"></div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-4">
-      <h3 class="font-bold mb-3">점수 차 패턴 (접전 / 일반 / 큰 점수 차)</h3>
-      <div id="marginPatternResult" class="text-sm space-y-2"></div>
-    </div>
-  </div>
+      <!-- 최근 폼 & 점수 차 패턴 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl shadow p-4">
+          <h3 class="font-bold mb-3">최근 폼 추이</h3>
+          <div id="recentFormResult" class="text-sm space-y-2"></div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4">
+          <h3 class="font-bold mb-3">점수 차 패턴 (접전 / 일반 / 큰 점수 차)</h3>
+          <div id="marginPatternResult" class="text-sm space-y-2"></div>
+        </div>
+      </div>
 
-  <!-- 파트너 전적 & 상대 전적 -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div class="bg-white rounded-xl shadow p-4">
-      <h3 class="font-bold mb-3">내 파트너별 전적</h3>
-      <div id="myPartnerResult" class="text-sm"></div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-4">
-      <h3 class="font-bold mb-3">내 상대 선수별 전적</h3>
-      <div id="myOpponentResult" class="text-sm"></div>
-    </div>
-  </div>
+      <!-- 파트너 전적 & 상대 전적 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl shadow p-4">
+          <h3 class="font-bold mb-3">내 파트너별 전적</h3>
+          <div id="myPartnerResult" class="text-sm"></div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-4">
+          <h3 class="font-bold mb-3">내 상대 선수별 전적</h3>
+          <div id="myOpponentResult" class="text-sm"></div>
+        </div>
+      </div>
 
-  <!-- 월별 추이 -->
-  <div class="bg-white rounded-xl shadow p-4">
-    <h3 class="font-bold mb-3">월별 경기 추이</h3>
-    <div id="monthlyTrendResult" class="text-sm"></div>
-  </div>
-</section>
+      <!-- 월별 추이 -->
+      <div class="bg-white rounded-xl shadow p-4">
+        <h3 class="font-bold mb-3">월별 경기 추이</h3>
+        <div id="monthlyTrendResult" class="text-sm"></div>
+      </div>
+    </section>
   </main>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbw2G_U2JBr5d6GmEZfGvuvpBUy9fuHdlJ-k5PhNV7WmwEFisa9bfCsoJhFm3pO-m73p/exec';
+    const MY_PLAYER_STORAGE_KEY = 'shuttlelog_my_player_id';
 
     let players = JSON.parse(localStorage.getItem('players') || '[]');
     let matches = JSON.parse(localStorage.getItem('matches') || '[]');
     let editingMatchId = null;
+    let myPlayerId = localStorage.getItem(MY_PLAYER_STORAGE_KEY) || '';
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
     document.getElementById('matchDate').value = todayStr();
@@ -257,11 +259,11 @@
 
     function normalizeMatch(m) {
       const teamA = Array.isArray(m.teamA)
-        ? m.teamA
-        : [m.teamA1, m.teamA2].filter(Boolean);
+        ? m.teamA.map(String)
+        : [m.teamA1, m.teamA2].filter(Boolean).map(String);
       const teamB = Array.isArray(m.teamB)
-        ? m.teamB
-        : [m.teamB1, m.teamB2].filter(Boolean);
+        ? m.teamB.map(String)
+        : [m.teamB1, m.teamB2].filter(Boolean).map(String);
       return {
         id: String(m.id),
         date: String(m.date || '').slice(0, 10),
@@ -270,7 +272,7 @@
         scoreA: Number(m.scoreA ?? 0),
         scoreB: Number(m.scoreB ?? 0),
         memo: m.memo || '',
-        createdAt: m.createdAt || todayStr()
+        createdAt: String(m.createdAt || todayStr()).slice(0, 10)
       };
     }
 
@@ -297,7 +299,9 @@
           players = payload.players.map(normalizePlayer);
         }
         if (Array.isArray(payload.matches)) {
-          matches = payload.matches.map(normalizeMatch).sort((a, b) => b.date.localeCompare(a.date));
+          matches = payload.matches
+            .map(normalizeMatch)
+            .sort((a, b) => b.date.localeCompare(a.date));
         }
         saveLocal();
         renderAll();
@@ -321,13 +325,12 @@
       });
 
       if (tab === 'analysis') {
-        renderPartnerAnalysis();
-        renderHeadToHead();
+        renderMyAnalysis();
       }
     }
 
     function getPlayer(id) {
-      return players.find(p => p.id === id);
+      return players.find(p => String(p.id) === String(id));
     }
 
     function playerLabel(player) {
@@ -337,7 +340,7 @@
     function isDuplicatePlayer({ name, grade, birth, gender }, excludeId = null) {
       return players.some(
         p =>
-          p.id !== excludeId &&
+          String(p.id) !== String(excludeId) &&
           p.name === name &&
           p.grade === grade &&
           String(p.birth) === String(birth) &&
@@ -345,37 +348,37 @@
       );
     }
 
-function updatePlayerDropdowns() {
-  const activePlayers = players
-    .filter(p => p.active)
-    .sort((a, b) => a.name.localeCompare(b.name, 'ko')); // 이름 오름차순 (ㄱ → ㅎ, A → Z)
+    function updatePlayerDropdowns() {
+      const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const activePlayers = sortedPlayers.filter(p => p.active);
 
-  const matchOptions =
-    '<option value="">선수 선택</option>' +
-    activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
-
-  document.querySelectorAll('.player-select').forEach(select => {
-    const prev = select.value;
-    select.innerHTML = matchOptions;
-    if (activePlayers.some(p => p.id === prev)) {
-      select.value = prev;
-    }
-  });
-
-      const analysisOptions =
+      const matchOptions =
         '<option value="">선수 선택</option>' +
-        players.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
+        activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
 
-      const partnerSel = document.getElementById('partnerPlayer');
-      const headSel = document.getElementById('headPlayer');
-      const prevPartner = partnerSel.value;
-      const prevHead = headSel.value;
+      document.querySelectorAll('.player-select').forEach(select => {
+        const prev = select.value;
+        select.innerHTML = matchOptions;
+        if (activePlayers.some(p => String(p.id) === String(prev))) {
+          select.value = prev;
+        }
+      });
 
-      partnerSel.innerHTML = analysisOptions;
-      headSel.innerHTML = analysisOptions;
+      const mySelect = document.getElementById('myPlayerSelect');
+      if (mySelect) {
+        const analysisOptions =
+          '<option value="">선수 선택</option>' +
+          sortedPlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
+        mySelect.innerHTML = analysisOptions;
 
-      if (players.some(p => p.id === prevPartner)) partnerSel.value = prevPartner;
-      if (players.some(p => p.id === prevHead)) headSel.value = prevHead;
+        if (myPlayerId && sortedPlayers.some(p => String(p.id) === String(myPlayerId))) {
+          mySelect.value = myPlayerId;
+        } else {
+          myPlayerId = '';
+          localStorage.removeItem(MY_PLAYER_STORAGE_KEY);
+          mySelect.value = '';
+        }
+      }
     }
 
     // 선수 등록
@@ -400,6 +403,7 @@ function updatePlayerDropdowns() {
       saveLocal();
       renderPlayers();
       updatePlayerDropdowns();
+      renderMyAnalysis();
       e.target.reset();
       await postData({ action: 'addPlayer', player });
     });
@@ -445,6 +449,7 @@ function updatePlayerDropdowns() {
       saveLocal();
       renderPlayers();
       updatePlayerDropdowns();
+      renderMyAnalysis();
       await postData({ action: 'updatePlayer', player });
     }
 
@@ -480,6 +485,7 @@ function updatePlayerDropdowns() {
       saveLocal();
       renderPlayers();
       updatePlayerDropdowns();
+      renderMyAnalysis();
 
       await postData({ action: 'addPlayer', player: newPlayer });
       await postData({ action: 'togglePlayerActive', id: player.id, active: false });
@@ -493,6 +499,7 @@ function updatePlayerDropdowns() {
       saveLocal();
       renderPlayers();
       updatePlayerDropdowns();
+      renderMyAnalysis();
       await postData({ action: 'togglePlayerActive', id: player.id, active: player.active });
     }
 
@@ -574,7 +581,7 @@ function updatePlayerDropdowns() {
       }
 
       if (editingMatchId) {
-        const idx = matches.findIndex(m => m.id === editingMatchId);
+        const idx = matches.findIndex(m => String(m.id) === String(editingMatchId));
         if (idx !== -1) {
           const updatedMatch = {
             ...matches[idx],
@@ -589,8 +596,7 @@ function updatePlayerDropdowns() {
           matches.sort((a, b) => b.date.localeCompare(a.date));
           saveLocal();
           renderMatches();
-          renderPartnerAnalysis();
-          renderHeadToHead();
+          renderMyAnalysis();
           resetMatchForm();
           await postData({ action: 'updateMatch', match: updatedMatch });
           return;
@@ -612,15 +618,14 @@ function updatePlayerDropdowns() {
       matches.sort((a, b) => b.date.localeCompare(a.date));
       saveLocal();
       renderMatches();
-      renderPartnerAnalysis();
-      renderHeadToHead();
+      renderMyAnalysis();
       resetMatchForm();
       await postData({ action: 'addMatch', match });
     });
 
     // 경기 수정 모드 진입
     function editMatch(id) {
-      const m = matches.find(item => item.id === id);
+      const m = matches.find(item => String(item.id) === String(id));
       if (!m) return;
 
       editingMatchId = m.id;
@@ -643,12 +648,11 @@ function updatePlayerDropdowns() {
     // 경기 삭제
     async function deleteMatch(id) {
       if (!confirm('이 경기 기록을 삭제하시겠습니까?')) return;
-      matches = matches.filter(m => m.id !== id);
-      if (editingMatchId === id) resetMatchForm();
+      matches = matches.filter(m => String(m.id) !== String(id));
+      if (String(editingMatchId) === String(id)) resetMatchForm();
       saveLocal();
       renderMatches();
-      renderPartnerAnalysis();
-      renderHeadToHead();
+      renderMyAnalysis();
       await postData({ action: 'deleteMatch', id });
     }
 
@@ -694,297 +698,260 @@ function updatePlayerDropdowns() {
         .join('');
     }
 
-    // 파트너 분석 (승률·득실차 포함)
-    function renderPartnerAnalysis() {
-      const pid = document.getElementById('partnerPlayer').value;
-      const box = document.getElementById('partnerResult');
-      if (!pid) {
-        box.innerHTML = '<div class="text-slate-400">선수를 선택하세요.</div>';
-        return;
+    // 내 경기 종합 분석
+    function onMyPlayerChange() {
+      const el = document.getElementById('myPlayerSelect');
+      myPlayerId = el ? el.value : '';
+      if (myPlayerId) {
+        localStorage.setItem(MY_PLAYER_STORAGE_KEY, myPlayerId);
+      } else {
+        localStorage.removeItem(MY_PLAYER_STORAGE_KEY);
       }
+      renderMyAnalysis();
+    }
 
-      const stats = {};
-      matches.forEach(m => {
-        let myTeam, oppScore, myScore;
-        if (m.teamA.includes(pid)) {
-          myTeam = m.teamA;
-          myScore = m.scoreA;
-          oppScore = m.scoreB;
-        } else if (m.teamB.includes(pid)) {
-          myTeam = m.teamB;
-          myScore = m.scoreB;
-          oppScore = m.scoreA;
-        } else {
-          return;
-        }
+    function getMyMatches(pid) {
+      if (!pid || !Array.isArray(matches)) return [];
+      const targetId = String(pid);
+      return matches
+        .filter(
+          m =>
+            Array.isArray(m.teamA) &&
+            Array.isArray(m.teamB) &&
+            (m.teamA.map(String).includes(targetId) || m.teamB.map(String).includes(targetId))
+        )
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+        .map(m => {
+          const teamA = m.teamA.map(String);
+          const teamB = m.teamB.map(String);
+          const inA = teamA.includes(targetId);
+          const myTeam = inA ? teamA : teamB;
+          const oppTeam = inA ? teamB : teamA;
+          const myScore = Number(inA ? m.scoreA : m.scoreB) || 0;
+          const oppScore = Number(inA ? m.scoreB : m.scoreA) || 0;
+          const partnerId = myTeam.find(id => id !== targetId) || '';
+          const result = myScore > oppScore ? 'W' : myScore < oppScore ? 'L' : 'D';
+          return {
+            ...m,
+            myScore,
+            oppScore,
+            diff: myScore - oppScore,
+            margin: Math.abs(myScore - oppScore),
+            partnerId,
+            oppTeam,
+            result
+          };
+        });
+    }
 
-        const partnerId = myTeam.find(id => id !== pid);
-        if (!partnerId) return;
+    function summarizeList(list) {
+      const games = list.length;
+      const wins = list.filter(x => x.result === 'W').length;
+      const losses = list.filter(x => x.result === 'L').length;
+      const draws = list.filter(x => x.result === 'D').length;
+      const rate = games ? Math.round((wins / games) * 100) : 0;
+      const diff = list.reduce((acc, x) => acc + x.diff, 0);
+      const avgFor = games ? (list.reduce((acc, x) => acc + x.myScore, 0) / games).toFixed(1) : '0.0';
+      const avgAgainst = games ? (list.reduce((acc, x) => acc + x.oppScore, 0) / games).toFixed(1) : '0.0';
+      return { games, wins, losses, draws, rate, diff, avgFor, avgAgainst };
+    }
 
-        if (!stats[partnerId]) {
-          stats[partnerId] = { games: 0, wins: 0, losses: 0, diff: 0 };
-        }
-        stats[partnerId].games += 1;
-        stats[partnerId].diff += myScore - oppScore;
-        if (myScore > oppScore) stats[partnerId].wins += 1;
-        else if (myScore < oppScore) stats[partnerId].losses += 1;
-      });
+    function formatDiff(diff) {
+      return diff > 0 ? `+${diff}` : `${diff}`;
+    }
 
-      const rows = Object.entries(stats).sort((a, b) => b[1].games - a[1].games);
-      if (!rows.length) {
-        box.innerHTML = '<div class="text-slate-400">파트너 경기 기록이 없습니다.</div>';
-        return;
+    function renderStatRows(entries, nameResolver, emptyText) {
+      if (!entries.length) {
+        return `<div class="text-slate-400">${emptyText}</div>`;
       }
-
-      box.innerHTML = rows
-        .map(([partnerId, s]) => {
+      return entries
+        .map(([key, s]) => {
           const rate = s.games ? Math.round((s.wins / s.games) * 100) : 0;
-          const diffStr = s.diff > 0 ? `+${s.diff}` : `${s.diff}`;
-const MY_PLAYER_STORAGE_KEY = 'shuttlelog_my_player_id';
-let myPlayerId = localStorage.getItem(MY_PLAYER_STORAGE_KEY) || '';
+          return `
+            <div class="flex justify-between items-center py-2 border-b last:border-b-0 gap-2">
+              <span class="font-medium">${nameResolver(key)}</span>
+              <span class="text-xs text-slate-600 text-right">
+                ${s.games}전 ${s.wins}승 ${s.losses}패${s.draws ? ` ${s.draws}무` : ''} (${rate}%) · 득실 ${formatDiff(s.diff)}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+    }
 
-function onMyPlayerChange() {
-  const el = document.getElementById('myPlayerSelect');
-  myPlayerId = el ? el.value : '';
-  localStorage.setItem(MY_PLAYER_STORAGE_KEY, myPlayerId);
-  renderMyAnalysis();
-}
+    function renderMyAnalysis() {
+      const summaryEl = document.getElementById('mySummaryCards');
+      const formEl = document.getElementById('recentFormResult');
+      const marginEl = document.getElementById('marginPatternResult');
+      const partnerEl = document.getElementById('myPartnerResult');
+      const oppEl = document.getElementById('myOpponentResult');
+      const monthlyEl = document.getElementById('monthlyTrendResult');
+      if (!summaryEl || !formEl || !marginEl || !partnerEl || !oppEl || !monthlyEl) return;
 
-function getMyMatches(pid) {
-  if (!pid || !Array.isArray(matches)) return [];
-  return matches
-    .filter(
-      m =>
-        Array.isArray(m.teamA) &&
-        Array.isArray(m.teamB) &&
-        (m.teamA.includes(pid) || m.teamB.includes(pid))
-    )
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-    .map(m => {
-      const inA = m.teamA.includes(pid);
-      const myTeam = inA ? m.teamA : m.teamB;
-      const oppTeam = inA ? m.teamB : m.teamA;
-      const myScore = Number(inA ? m.scoreA : m.scoreB) || 0;
-      const oppScore = Number(inA ? m.scoreB : m.scoreA) || 0;
-      const partnerId = myTeam.find(id => id !== pid) || '';
-      const result = myScore > oppScore ? 'W' : myScore < oppScore ? 'L' : 'D';
-      return {
-        ...m,
-        myScore,
-        oppScore,
-        diff: myScore - oppScore,
-        margin: Math.abs(myScore - oppScore),
-        partnerId,
-        oppTeam,
-        result
-      };
-    });
-}
+      if (!myPlayerId) {
+        summaryEl.innerHTML = '';
+        const msg = '<div class="text-slate-400">상단에서 내 선수를 선택하세요.</div>';
+        formEl.innerHTML = msg;
+        marginEl.innerHTML = msg;
+        partnerEl.innerHTML = msg;
+        oppEl.innerHTML = msg;
+        monthlyEl.innerHTML = msg;
+        return;
+      }
 
-function summarizeList(list) {
-  const games = list.length;
-  const wins = list.filter(x => x.result === 'W').length;
-  const losses = list.filter(x => x.result === 'L').length;
-  const draws = list.filter(x => x.result === 'D').length;
-  const rate = games ? Math.round((wins / games) * 100) : 0;
-  const diff = list.reduce((acc, x) => acc + x.diff, 0);
-  const avgFor = games ? (list.reduce((acc, x) => acc + x.myScore, 0) / games).toFixed(1) : '0.0';
-  const avgAgainst = games ? (list.reduce((acc, x) => acc + x.oppScore, 0) / games).toFixed(1) : '0.0';
-  return { games, wins, losses, draws, rate, diff, avgFor, avgAgainst };
-}
+      const myMatches = getMyMatches(myPlayerId);
+      const total = summarizeList(myMatches);
 
-function formatDiff(diff) {
-  return diff > 0 ? `+${diff}` : `${diff}`;
-}
-
-function renderStatRows(entries, nameResolver, emptyText) {
-  if (!entries.length) {
-    return `<div class="text-slate-400">${emptyText}</div>`;
-  }
-  return entries
-    .map(([key, s]) => {
-      const rate = s.games ? Math.round((s.wins / s.games) * 100) : 0;
-      return `
-        <div class="flex justify-between items-center py-2 border-b last:border-b-0 gap-2">
-          <span class="font-medium">${nameResolver(key)}</span>
-          <span class="text-xs text-slate-600 text-right">
-            ${s.games}전 ${s.wins}승 ${s.losses}패${s.draws ? ` ${s.draws}무` : ''} (${rate}%) · 득실 ${formatDiff(s.diff)}
-          </span>
+      summaryEl.innerHTML = `
+        <div class="bg-white rounded-xl shadow p-3.5">
+          <div class="text-xs text-slate-500">총 경기</div>
+          <div class="text-xl font-bold mt-1">${total.games}전</div>
+          <div class="text-xs text-slate-500 mt-0.5">${total.wins}승 ${total.losses}패${total.draws ? ` ${total.draws}무` : ''}</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-3.5">
+          <div class="text-xs text-slate-500">승률</div>
+          <div class="text-xl font-bold text-emerald-700 mt-1">${total.rate}%</div>
+          <div class="text-xs text-slate-500 mt-0.5">누적 승률</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-3.5">
+          <div class="text-xs text-slate-500">누적 득실차</div>
+          <div class="text-xl font-bold mt-1 ${total.diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatDiff(total.diff)}</div>
+          <div class="text-xs text-slate-500 mt-0.5">득점 - 실점</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-3.5">
+          <div class="text-xs text-slate-500">평균 득점</div>
+          <div class="text-xl font-bold mt-1">${total.avgFor}점</div>
+          <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
+        </div>
+        <div class="bg-white rounded-xl shadow p-3.5 col-span-2 md:col-span-1">
+          <div class="text-xs text-slate-500">평균 실점</div>
+          <div class="text-xl font-bold mt-1">${total.avgAgainst}점</div>
+          <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
         </div>
       `;
-    })
-    .join('');
-}
 
-function renderMyAnalysis() {
-  const summaryEl = document.getElementById('mySummaryCards');
-  const formEl = document.getElementById('recentFormResult');
-  const marginEl = document.getElementById('marginPatternResult');
-  const partnerEl = document.getElementById('myPartnerResult');
-  const oppEl = document.getElementById('myOpponentResult');
-  const monthlyEl = document.getElementById('monthlyTrendResult');
-  if (!summaryEl || !formEl || !marginEl || !partnerEl || !oppEl || !monthlyEl) return;
+      if (!myMatches.length) {
+        const empty = '<div class="text-slate-400">내 경기 기록이 없습니다.</div>';
+        formEl.innerHTML = empty;
+        marginEl.innerHTML = empty;
+        partnerEl.innerHTML = empty;
+        oppEl.innerHTML = empty;
+        monthlyEl.innerHTML = empty;
+        return;
+      }
 
-  if (!myPlayerId) {
-    summaryEl.innerHTML = '';
-    const msg = '<div class="text-slate-400">상단에서 내 선수를 선택하세요.</div>';
-    formEl.innerHTML = msg;
-    marginEl.innerHTML = msg;
-    partnerEl.innerHTML = msg;
-    oppEl.innerHTML = msg;
-    monthlyEl.innerHTML = msg;
-    return;
-  }
+      const last5 = summarizeList(myMatches.slice(0, 5));
+      const last10 = summarizeList(myMatches.slice(0, 10));
+      const badges = myMatches
+        .slice(0, 8)
+        .map(m => {
+          const cls =
+            m.result === 'W'
+              ? 'bg-emerald-100 text-emerald-800'
+              : m.result === 'L'
+              ? 'bg-rose-100 text-rose-800'
+              : 'bg-slate-200 text-slate-700';
+          const label = m.result === 'W' ? '승' : m.result === 'L' ? '패' : '무';
+          return `<span class="px-2 py-0.5 rounded text-xs font-semibold ${cls}" title="${m.date} (${m.myScore}:${m.oppScore})">${label}</span>`;
+        })
+        .join('');
 
-  const myMatches = getMyMatches(myPlayerId);
-  const total = summarizeList(myMatches);
+      formEl.innerHTML = `
+        <div class="flex justify-between py-2 border-b">
+          <span class="font-medium">최근 5경기</span>
+          <span class="text-xs text-slate-600">${last5.games}전 ${last5.wins}승 ${last5.losses}패 (${last5.rate}%) · 득실 ${formatDiff(last5.diff)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b">
+          <span class="font-medium">최근 10경기</span>
+          <span class="text-xs text-slate-600">${last10.games}전 ${last10.wins}승 ${last10.losses}패 (${last10.rate}%) · 득실 ${formatDiff(last10.diff)}</span>
+        </div>
+        <div class="pt-2">
+          <div class="text-xs text-slate-500 mb-1.5">최근 흐름 (최신순 최대 8경기)</div>
+          <div class="flex flex-wrap gap-1.5">${badges}</div>
+        </div>
+      `;
 
-  summaryEl.innerHTML = `
-    <div class="bg-white rounded-xl shadow p-3.5">
-      <div class="text-xs text-slate-500">총 경기</div>
-      <div class="text-xl font-bold mt-1">${total.games}전</div>
-      <div class="text-xs text-slate-500 mt-0.5">${total.wins}승 ${total.losses}패${total.draws ? ` ${total.draws}무` : ''}</div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-3.5">
-      <div class="text-xs text-slate-500">승률</div>
-      <div class="text-xl font-bold text-emerald-700 mt-1">${total.rate}%</div>
-      <div class="text-xs text-slate-500 mt-0.5">누적 승률</div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-3.5">
-      <div class="text-xs text-slate-500">누적 득실차</div>
-      <div class="text-xl font-bold mt-1 ${total.diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatDiff(total.diff)}</div>
-      <div class="text-xs text-slate-500 mt-0.5">득점 - 실점</div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-3.5">
-      <div class="text-xs text-slate-500">평균 득점</div>
-      <div class="text-xl font-bold mt-1">${total.avgFor}점</div>
-      <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
-    </div>
-    <div class="bg-white rounded-xl shadow p-3.5 col-span-2 md:col-span-1">
-      <div class="text-xs text-slate-500">평균 실점</div>
-      <div class="text-xl font-bold mt-1">${total.avgAgainst}점</div>
-      <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
-    </div>
-  `;
+      const closeMatches = myMatches.filter(m => m.margin <= 2);
+      const midMatches = myMatches.filter(m => m.margin >= 3 && m.margin <= 7);
+      const bigMatches = myMatches.filter(m => m.margin >= 8);
+      const marginRows = [
+        ['접전 (1~2점 차)', summarizeList(closeMatches)],
+        ['일반 승부 (3~7점 차)', summarizeList(midMatches)],
+        ['큰 점수 차 (8점 이상)', summarizeList(bigMatches)]
+      ];
+      marginEl.innerHTML = marginRows
+        .map(
+          ([label, s]) => `
+          <div class="flex justify-between items-center py-2 border-b last:border-b-0">
+            <span class="font-medium">${label}</span>
+            <span class="text-xs text-slate-600">${s.games}전 ${s.wins}승 ${s.losses}패 (${s.rate}%) · 득실 ${formatDiff(s.diff)}</span>
+          </div>
+        `
+        )
+        .join('');
 
-  if (!myMatches.length) {
-    const empty = '<div class="text-slate-400">내 경기 기록이 없습니다.</div>';
-    formEl.innerHTML = empty;
-    marginEl.innerHTML = empty;
-    partnerEl.innerHTML = empty;
-    oppEl.innerHTML = empty;
-    monthlyEl.innerHTML = empty;
-    return;
-  }
+      const partnerStats = {};
+      myMatches.forEach(m => {
+        if (!m.partnerId) return;
+        if (!partnerStats[m.partnerId]) partnerStats[m.partnerId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
+        const s = partnerStats[m.partnerId];
+        s.games += 1;
+        s.diff += m.diff;
+        if (m.result === 'W') s.wins += 1;
+        else if (m.result === 'L') s.losses += 1;
+        else s.draws += 1;
+      });
+      partnerEl.innerHTML = renderStatRows(
+        Object.entries(partnerStats).sort((a, b) => b[1].games - a[1].games),
+        id => getPlayer(id)?.name || id,
+        '함께 뛴 파트너 기록이 없습니다.'
+      );
 
-  const last5 = summarizeList(myMatches.slice(0, 5));
-  const last10 = summarizeList(myMatches.slice(0, 10));
-  const badges = myMatches
-    .slice(0, 8)
-    .map(m => {
-      const cls =
-        m.result === 'W'
-          ? 'bg-emerald-100 text-emerald-800'
-          : m.result === 'L'
-          ? 'bg-rose-100 text-rose-800'
-          : 'bg-slate-200 text-slate-700';
-      const label = m.result === 'W' ? '승' : m.result === 'L' ? '패' : '무';
-      return `<span class="px-2 py-0.5 rounded text-xs font-semibold ${cls}" title="${m.date} (${m.myScore}:${m.oppScore})">${label}</span>`;
-    })
-    .join('');
+      const oppStats = {};
+      myMatches.forEach(m => {
+        m.oppTeam.forEach(oppId => {
+          if (!oppStats[oppId]) oppStats[oppId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
+          const s = oppStats[oppId];
+          s.games += 1;
+          s.diff += m.diff;
+          if (m.result === 'W') s.wins += 1;
+          else if (m.result === 'L') s.losses += 1;
+          else s.draws += 1;
+        });
+      });
+      oppEl.innerHTML = renderStatRows(
+        Object.entries(oppStats).sort((a, b) => b[1].games - a[1].games),
+        id => getPlayer(id)?.name || id,
+        '상대 전적 기록이 없습니다.'
+      );
 
-  formEl.innerHTML = `
-    <div class="flex justify-between py-2 border-b">
-      <span class="font-medium">최근 5경기</span>
-      <span class="text-xs text-slate-600">${last5.games}전 ${last5.wins}승 ${last5.losses}패 (${last5.rate}%) · 득실 ${formatDiff(last5.diff)}</span>
-    </div>
-    <div class="flex justify-between py-2 border-b">
-      <span class="font-medium">최근 10경기</span>
-      <span class="text-xs text-slate-600">${last10.games}전 ${last10.wins}승 ${last10.losses}패 (${last10.rate}%) · 득실 ${formatDiff(last10.diff)}</span>
-    </div>
-    <div class="pt-2">
-      <div class="text-xs text-slate-500 mb-1.5">최근 흐름 (최신순 최대 8경기)</div>
-      <div class="flex flex-wrap gap-1.5">${badges}</div>
-    </div>
-  `;
+      const monthStats = {};
+      myMatches.forEach(m => {
+        const ym = String(m.date || '').slice(0, 7) || '미상';
+        if (!monthStats[ym]) monthStats[ym] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
+        const s = monthStats[ym];
+        s.games += 1;
+        s.diff += m.diff;
+        if (m.result === 'W') s.wins += 1;
+        else if (m.result === 'L') s.losses += 1;
+        else s.draws += 1;
+      });
+      monthlyEl.innerHTML = renderStatRows(
+        Object.entries(monthStats).sort((a, b) => b[0].localeCompare(a[0])),
+        ym => ym,
+        '월별 경기 기록이 없습니다.'
+      );
+    }
 
-  const closeMatches = myMatches.filter(m => m.margin <= 2);
-  const midMatches = myMatches.filter(m => m.margin >= 3 && m.margin <= 7);
-  const bigMatches = myMatches.filter(m => m.margin >= 8);
-  const marginRows = [
-    ['접전 (1~2점 차)', summarizeList(closeMatches)],
-    ['일반 승부 (3~7점 차)', summarizeList(midMatches)],
-    ['큰 점수 차 (8점 이상)', summarizeList(bigMatches)]
-  ];
-  marginEl.innerHTML = marginRows
-    .map(
-      ([label, s]) => `
-      <div class="flex justify-between items-center py-2 border-b last:border-b-0">
-        <span class="font-medium">${label}</span>
-        <span class="text-xs text-slate-600">${s.games}전 ${s.wins}승 ${s.losses}패 (${s.rate}%) · 득실 ${formatDiff(s.diff)}</span>
-      </div>
-    `
-    )
-    .join('');
+    function renderAll() {
+      renderPlayers();
+      renderMatches();
+      updatePlayerDropdowns();
+      renderMyAnalysis();
+    }
 
-  const partnerStats = {};
-  myMatches.forEach(m => {
-    if (!m.partnerId) return;
-    if (!partnerStats[m.partnerId]) partnerStats[m.partnerId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-    const s = partnerStats[m.partnerId];
-    s.games += 1;
-    s.diff += m.diff;
-    if (m.result === 'W') s.wins += 1;
-    else if (m.result === 'L') s.losses += 1;
-    else s.draws += 1;
-  });
-  partnerEl.innerHTML = renderStatRows(
-    Object.entries(partnerStats).sort((a, b) => b[1].games - a[1].games),
-    id => getPlayer(id)?.name || id,
-    '함께 뛴 파트너 기록이 없습니다.'
-  );
-
-  const oppStats = {};
-  myMatches.forEach(m => {
-    m.oppTeam.forEach(oppId => {
-      if (!oppStats[oppId]) oppStats[oppId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-      const s = oppStats[oppId];
-      s.games += 1;
-      s.diff += m.diff;
-      if (m.result === 'W') s.wins += 1;
-      else if (m.result === 'L') s.losses += 1;
-      else s.draws += 1;
-    });
-  });
-  oppEl.innerHTML = renderStatRows(
-    Object.entries(oppStats).sort((a, b) => b[1].games - a[1].games),
-    id => getPlayer(id)?.name || id,
-    '상대 전적 기록이 없습니다.'
-  );
-
-  const monthStats = {};
-  myMatches.forEach(m => {
-    const ym = String(m.date || '').slice(0, 7) || '미상';
-    if (!monthStats[ym]) monthStats[ym] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-    const s = monthStats[ym];
-    s.games += 1;
-    s.diff += m.diff;
-    if (m.result === 'W') s.wins += 1;
-    else if (m.result === 'L') s.losses += 1;
-    else s.draws += 1;
-  });
-  monthlyEl.innerHTML = renderStatRows(
-    Object.entries(monthStats).sort((a, b) => b[0].localeCompare(a[0])),
-    ym => ym,
-    '월별 경기 기록이 없습니다.'
-  );
-}
-
-function renderAll() {
-  renderPlayers();
-  renderMatches();
-  updatePlayerDropdowns();
-  renderMyAnalysis();
-}
-
-renderAll();
+    renderAll();
+    syncFromSheet(false);
+  </script>
+</body>
+</html>
