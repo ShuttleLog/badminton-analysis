@@ -1,957 +1,415 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShuttleLog v2</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>배드민턴 경기 기록 & 분석</title>
+  <style>
+    :root { --primary: #1a73e8; --bg: #f4f6f9; --card: #ffffff; --text: #333; }
+    body { font-family: 'Malgun Gothic', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    header { background: var(--primary); color: white; padding: 16px; text-align: center; font-size: 1.2rem; font-weight: bold; }
+    nav { display: flex; background: white; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 10; }
+    nav button { flex: 1; padding: 14px; border: none; background: none; font-size: 1rem; font-weight: bold; color: #666; cursor: pointer; }
+    nav button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+    .container { max-width: 700px; margin: 16px auto; padding: 0 12px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    h3 { margin-top: 0; font-size: 1.05rem; border-left: 4px solid var(--primary); padding-left: 8px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; color: #555; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+    .team-box { display: flex; gap: 10px; align-items: center; background: #f8f9fa; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .team-col { flex: 1; }
+    .score-input { width: 70px !important; text-align: center; font-size: 1.1rem; font-weight: bold; }
+    button.submit-btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+    button.submit-btn:disabled { background: #aaa; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid #eee; }
+    th { background: #f1f3f5; font-weight: bold; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: #e8f0fe; padding: 12px 6px; border-radius: 8px; }
+    .stat-num { font-size: 1.3rem; font-weight: bold; color: var(--primary); }
+    .stat-label { font-size: 0.75rem; color: #555; margin-top: 4px; }
+    #loading { text-align: center; padding: 20px; font-weight: bold; color: var(--primary); }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800">
-  <header class="bg-emerald-700 text-white shadow">
-    <div class="max-w-6xl mx-auto px-4 py-3">
-      <div class="flex flex-wrap justify-between items-center gap-2">
-        <div>
-          <h1 class="text-xl font-bold">🏸 ShuttleLog v2</h1>
-          <p class="text-xs opacity-80">배드민턴 경기 기록 및 분석</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick="syncFromSheet(true)"
-            class="text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1 rounded-full transition"
-          >
-            ↻ 동기화
-          </button>
-          <div id="syncStatus" class="text-xs bg-emerald-800 px-3 py-1 rounded-full">
-            준비됨
-          </div>
-        </div>
+<body>
+
+<header>🏸 배드민턴 경기 기록 & 분석</header>
+
+<nav>
+  <button class="active" onclick="showTab('match-tab', this)">1. 경기결과</button>
+  <button onclick="showTab('player-tab', this)">2. 선수입력</button>
+  <button onclick="showTab('analysis-tab', this)">3. 분석결과</button>
+</nav>
+
+<div id="loading">데이터를 불러오는 중입니다...</div>
+
+<div class="container" id="main-content" style="display:none;">
+
+  <!-- 1. 경기결과 입력 및 최근 목록 -->
+  <div id="match-tab" class="section active">
+    <div class="card">
+      <h3>새 경기 결과 입력</h3>
+      <div class="form-group">
+        <label>경기 날짜</label>
+        <input type="date" id="m-date">
       </div>
 
-      <nav class="mt-3 flex gap-2">
-        <button
-          id="tab-match"
-          type="button"
-          onclick="showTab('match')"
-          class="px-4 py-2 bg-white text-emerald-700 rounded font-bold text-sm"
-        >
-          경기등록
-        </button>
-        <button
-          id="tab-player"
-          type="button"
-          onclick="showTab('player')"
-          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded text-sm"
-        >
-          선수관리
-        </button>
-        <button
-          id="tab-analysis"
-          type="button"
-          onclick="showTab('analysis')"
-          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded text-sm"
-        >
-          분석
-        </button>
-      </nav>
+      <label>A팀 선수 및 점수</label>
+      <div class="team-box">
+        <div class="team-col">
+          <select id="t1-p1" class="player-select"></select>
+          <select id="t1-p2" class="player-select" style="margin-top:6px;"></select>
+        </div>
+        <input type="number" id="t1-score" class="score-input" placeholder="점수" value="25">
+      </div>
+
+      <label>B팀 선수 및 점수</label>
+      <div class="team-box">
+        <div class="team-col">
+          <select id="t2-p1" class="player-select"></select>
+          <select id="t2-p2" class="player-select" style="margin-top:6px;"></select>
+        </div>
+        <input type="number" id="t2-score" class="score-input" placeholder="점수">
+      </div>
+
+      <div class="form-group">
+        <label>비고 (특이사항)</label>
+        <input type="text" id="m-note" placeholder="예: 듀스 접전, 첫 호흡 등">
+      </div>
+
+      <button class="submit-btn" id="btn-save-match" onclick="saveMatch()">경기 결과 저장</button>
     </div>
-  </header>
 
-  <main class="max-w-6xl mx-auto p-4">
-    <!-- 경기등록 -->
-    <section id="section-match">
-      <div class="bg-white rounded-xl shadow p-4">
-        <div class="flex justify-between items-center mb-4">
-          <h2 id="matchFormTitle" class="font-bold text-lg">경기 등록</h2>
-          <button
-            id="cancelEditMatchBtn"
-            type="button"
-            onclick="resetMatchForm()"
-            class="hidden text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded"
-          >
-            수정 취소
-          </button>
-        </div>
+    <div class="card">
+      <h3>최근 경기 기록</h3>
+      <table>
+        <thead>
+          <tr><th>날짜</th><th>A팀</th><th>점수</th><th>B팀</th><th>비고</th></tr>
+        </thead>
+        <tbody id="recent-matches-body"></tbody>
+      </table>
+    </div>
+  </div>
 
-        <form id="matchForm" class="space-y-4">
-          <div>
-            <label for="matchDate" class="text-sm font-medium block mb-1">경기일</label>
-            <input type="date" id="matchDate" required class="w-full border rounded p-2" />
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-3 bg-slate-50 rounded-lg border">
-              <label class="text-sm font-semibold block mb-2 text-emerald-800">A팀 (2명)</label>
-              <select id="teamA1" required class="player-select w-full border rounded p-2 mb-2 bg-white"></select>
-              <select id="teamA2" required class="player-select w-full border rounded p-2 bg-white"></select>
-            </div>
-
-            <div class="p-3 bg-slate-50 rounded-lg border">
-              <label class="text-sm font-semibold block mb-2 text-blue-800">B팀 (2명)</label>
-              <select id="teamB1" required class="player-select w-full border rounded p-2 mb-2 bg-white"></select>
-              <select id="teamB2" required class="player-select w-full border rounded p-2 bg-white"></select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="scoreA" class="text-sm font-medium block mb-1">A팀 점수</label>
-              <input type="number" id="scoreA" min="0" value="21" required class="w-full border rounded p-2" />
-            </div>
-            <div>
-              <label for="scoreB" class="text-sm font-medium block mb-1">B팀 점수</label>
-              <input type="number" id="scoreB" min="0" value="18" required class="w-full border rounded p-2" />
-            </div>
-          </div>
-
-          <div>
-            <label for="matchMemo" class="text-sm font-medium block mb-1">메모</label>
-            <input type="text" id="matchMemo" placeholder="예: 1코트, 접전" class="w-full border rounded p-2" />
-          </div>
-
-          <button
-            id="matchSubmitBtn"
-            type="submit"
-            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded font-bold transition"
-          >
-            경기 저장
-          </button>
-        </form>
+  <!-- 2. 선수 입력 및 목록 -->
+  <div id="player-tab" class="section">
+    <div class="card">
+      <h3>신규 선수 등록</h3>
+      <div class="form-group">
+        <label>이름</label>
+        <input type="text" id="p-name" placeholder="홍길동">
       </div>
-
-      <div class="bg-white rounded-xl shadow p-4 mt-4">
-        <h3 class="font-bold mb-3">최근 경기</h3>
-        <div id="recentMatches"></div>
+      <div class="form-group">
+        <label>급수</label>
+        <select id="p-grade">
+          <option value="A">A조</option>
+          <option value="B">B조</option>
+          <option value="C" selected>C조</option>
+          <option value="D">D조</option>
+          <option value="초심">초심</option>
+        </select>
       </div>
-    </section>
-
-    <!-- 선수관리 -->
-    <section id="section-player" class="hidden">
-      <div class="bg-white rounded-xl shadow p-4">
-        <h2 class="font-bold text-lg mb-4">선수 관리</h2>
-        <form id="playerForm">
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <input id="pName" type="text" placeholder="이름" required class="border rounded p-2" />
-            <select id="pGrade" class="border rounded p-2 bg-white">
-              <option value="S">S조</option>
-              <option value="A">A조</option>
-              <option value="B">B조</option>
-              <option value="C">C조</option>
-              <option value="D">D조</option>
-            </select>
-            <input id="pBirth" type="number" min="1940" max="2030" placeholder="생년 (예: 1981)" required class="border rounded p-2" />
-            <select id="pGender" class="border rounded p-2 bg-white">
-              <option value="남">남</option>
-              <option value="여">여</option>
-            </select>
-            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded py-2 font-semibold">
-              등록
-            </button>
-          </div>
-        </form>
+      <div class="form-group">
+        <label>출생연도 (4자리)</label>
+        <input type="number" id="p-birth" placeholder="예: 1982">
       </div>
-
-      <div class="bg-white rounded-xl shadow p-4 mt-4">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="font-bold">선수목록</h3>
-          <label class="text-sm flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" id="showInactive" onchange="renderPlayers()" />
-            비활성 포함
-          </label>
-        </div>
-        <div id="playersList"></div>
+      <div class="form-group">
+        <label>성별</label>
+        <select id="p-gender">
+          <option value="남">남</option>
+          <option value="여">여</option>
+        </select>
       </div>
-    </section>
+      <button class="submit-btn" id="btn-save-player" onclick="savePlayer()">선수 추가하기</button>
+    </div>
 
-    <!-- 분석 -->
-    <section id="section-analysis" class="hidden space-y-4">
-      <div class="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h2 class="font-bold text-lg">내 경기 종합 분석</h2>
-          <p class="text-xs text-slate-500">팀 포지션을 제외한 전반적 경기 결과·흐름·조합 분석</p>
-        </div>
-        <div class="flex items-center gap-2 min-w-[240px]">
-          <label for="myPlayerSelect" class="text-sm font-medium shrink-0">내 선수</label>
-          <select id="myPlayerSelect" onchange="onMyPlayerChange()" class="w-full border rounded p-2 bg-white text-sm"></select>
-        </div>
+    <div class="card">
+      <h3>등록된 선수 명단 (<span id="player-count">0</span>명)</h3>
+      <table>
+        <thead>
+          <tr><th>이름</th><th>급수</th><th>생년</th><th>성별</th></tr>
+        </thead>
+        <tbody id="player-list-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. 분석 결과 -->
+  <div id="analysis-tab" class="section">
+    <div class="card">
+      <h3>클럽 경기 요약</h3>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="stat-total-matches">0</div><div class="stat-label">총 경기 수</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-active-players">0</div><div class="stat-label">활동 선수</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-avg-diff">0</div><div class="stat-label">평균 점수차</div></div>
       </div>
+    </div>
 
-      <!-- 종합 요약 -->
-      <div id="mySummaryCards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+    <div class="card">
+      <h3>개인별 승률 순위 (1경기 이상)</h3>
+      <table>
+        <thead>
+          <tr><th>순위</th><th>이름(급수)</th><th>전적</th><th>승률</th><th>득실차</th></tr>
+        </thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
 
-      <!-- 최근 폼 & 점수 차 패턴 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">최근 폼 추이</h3>
-          <div id="recentFormResult" class="text-sm space-y-2"></div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">점수 차 패턴 (접전 / 일반 / 큰 점수 차)</h3>
-          <div id="marginPatternResult" class="text-sm space-y-2"></div>
-        </div>
-      </div>
+    <div class="card">
+      <h3>환상의 복식 파트너십 (2경기 이상)</h3>
+      <table>
+        <thead>
+          <tr><th>파트너 조합</th><th>함께 뛴 경기</th><th>승률</th></tr>
+        </thead>
+        <tbody id="partner-body"></tbody>
+      </table>
+    </div>
+  </div>
 
-      <!-- 파트너 전적 & 상대 전적 -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">내 파트너별 전적</h3>
-          <div id="myPartnerResult" class="text-sm"></div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-4">
-          <h3 class="font-bold mb-3">내 상대 선수별 전적</h3>
-          <div id="myOpponentResult" class="text-sm"></div>
-        </div>
-      </div>
+</div>
 
-      <!-- 월별 추이 -->
-      <div class="bg-white rounded-xl shadow p-4">
-        <h3 class="font-bold mb-3">월별 경기 추이</h3>
-        <div id="monthlyTrendResult" class="text-sm"></div>
-      </div>
-    </section>
-  </main>
+<script>
+  // ★ 2단계에서 복사한 Google Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요 ★
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbzUOpksQhKvDNhq0-iWlCXnKPTDAo7YtSxXy-eiuyoPcZRS19jhHhX_e7eti_n8t__R/exec';
 
-  <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw2G_U2JBr5d6GmEZfGvuvpBUy9fuHdlJ-k5PhNV7WmwEFisa9bfCsoJhFm3pO-m73p/exec';
-    const MY_PLAYER_STORAGE_KEY = 'shuttlelog_my_player_id';
+  let globalPlayers = [];
+  let globalMatches = [];
 
-    let players = JSON.parse(localStorage.getItem('players') || '[]');
-    let matches = JSON.parse(localStorage.getItem('matches') || '[]');
-    let editingMatchId = null;
-    let myPlayerId = localStorage.getItem(MY_PLAYER_STORAGE_KEY) || '';
+  // 페이지 로드 시 초기 실행
+  window.onload = () => {
+    document.getElementById('m-date').valueAsDate = new Date();
+    fetchData();
+  };
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
-    document.getElementById('matchDate').value = todayStr();
+  // 탭 전환 기능
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
 
-    function setSyncStatus(text, tone = 'normal') {
-      const el = document.getElementById('syncStatus');
-      el.textContent = text;
-      el.className = 'text-xs px-3 py-1 rounded-full ';
-      if (tone === 'ok') el.className += 'bg-emerald-900 text-emerald-100';
-      else if (tone === 'err') el.className += 'bg-rose-700 text-white';
-      else el.className += 'bg-emerald-800 text-white';
-    }
+  // 스프레드시트에서 데이터 가져오기 (GET)
+  async function fetchData() {
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('main-content').style.display = 'none';
+    try {
+      const res = await fetch(GAS_URL);
+      const data = await res.json();
+      if (data.status === 'success') {
+        // active가 TRUE인 선수만 필터링하고 이름순 정렬
+        globalPlayers = data.players
+          .filter(p => p.active === true || p.active === 'TRUE')
+          .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        globalMatches = data.matches;
 
-    function saveLocal() {
-      localStorage.setItem('players', JSON.stringify(players));
-      localStorage.setItem('matches', JSON.stringify(matches));
-    }
-
-    async function postData(payload) {
-      if (!API_URL || API_URL.includes('여기에_')) return null;
-      setSyncStatus('동기화 중...');
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        setSyncStatus('동기화 완료', 'ok');
-        return data;
-      } catch (err) {
-        console.error('postData 실패:', err);
-        setSyncStatus('로컬 저장됨 (서버 확인 필요)', 'err');
-        return null;
+        renderPlayers();
+        renderMatches();
+        renderAnalysis();
       }
+    } catch (err) {
+      alert('데이터를 불러오는데 실패했습니다. GAS_URL을 확인해주세요.');
+      console.error(err);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
     }
+  }
 
-    function normalizeMatch(m) {
-      const teamA = Array.isArray(m.teamA)
-        ? m.teamA.map(String)
-        : [m.teamA1, m.teamA2].filter(Boolean).map(String);
-      const teamB = Array.isArray(m.teamB)
-        ? m.teamB.map(String)
-        : [m.teamB1, m.teamB2].filter(Boolean).map(String);
-      return {
-        id: String(m.id),
-        date: String(m.date || '').slice(0, 10),
-        teamA,
-        teamB,
-        scoreA: Number(m.scoreA ?? 0),
-        scoreB: Number(m.scoreB ?? 0),
-        memo: m.memo || '',
-        createdAt: String(m.createdAt || todayStr()).slice(0, 10)
-      };
-    }
-
-    function normalizePlayer(p) {
-      return {
-        id: String(p.id),
-        name: String(p.name || '').trim(),
-        grade: String(p.grade || 'D'),
-        birth: Number(p.birth || ''),
-        gender: p.gender === '여' ? '여' : '남',
-        active: p.active === false || String(p.active).toLowerCase() === 'false' ? false : true,
-        createdAt: String(p.createdAt || todayStr()).slice(0, 10)
-      };
-    }
-
-    async function syncFromSheet(showToast = false) {
-      if (!API_URL || API_URL.includes('여기에_')) return;
-      setSyncStatus('불러오는 중...');
-      try {
-        const res = await fetch(`${API_URL}?action=getAll&_t=${Date.now()}`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const payload = await res.json();
-        if (Array.isArray(payload.players)) {
-          players = payload.players.map(normalizePlayer);
-        }
-        if (Array.isArray(payload.matches)) {
-          matches = payload.matches
-            .map(normalizeMatch)
-            .sort((a, b) => b.date.localeCompare(a.date));
-        }
-        saveLocal();
-        renderAll();
-        setSyncStatus('동기화 완료', 'ok');
-        if (showToast) alert('스프레드시트 데이터와 동기화되었습니다.');
-      } catch (err) {
-        console.warn('초기 동기화 실패(로컬 데이터 사용):', err);
-        setSyncStatus('오프라인/로컬 모드', 'err');
-      }
-    }
-
-    function showTab(tab) {
-      ['match', 'player', 'analysis'].forEach(t => {
-        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        if (t === tab) {
-          btn.className = 'px-4 py-2 bg-white text-emerald-700 rounded font-bold text-sm';
-        } else {
-          btn.className = 'px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-sm';
-        }
+  // 선수 드롭다운 및 명단 렌더링
+  function renderPlayers() {
+    const selects = document.querySelectorAll('.player-select');
+    selects.forEach(sel => {
+      sel.innerHTML = '<option value="">-- 선수 선택 --</option>';
+      globalPlayers.forEach(p => {
+        sel.innerHTML += `<option value="${p.name}">${p.name} (${p.grade})</option>`;
       });
-
-      if (tab === 'analysis') {
-        renderMyAnalysis();
-      }
-    }
-
-    function getPlayer(id) {
-      return players.find(p => String(p.id) === String(id));
-    }
-
-    function playerLabel(player) {
-      return `${player.name} (${player.grade}조 · ${player.birth} · ${player.gender})`;
-    }
-
-    function isDuplicatePlayer({ name, grade, birth, gender }, excludeId = null) {
-      return players.some(
-        p =>
-          String(p.id) !== String(excludeId) &&
-          p.name === name &&
-          p.grade === grade &&
-          String(p.birth) === String(birth) &&
-          p.gender === gender
-      );
-    }
-
-    function updatePlayerDropdowns() {
-      const sortedPlayers = [...players].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      const activePlayers = sortedPlayers.filter(p => p.active);
-
-      const matchOptions =
-        '<option value="">선수 선택</option>' +
-        activePlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
-
-      document.querySelectorAll('.player-select').forEach(select => {
-        const prev = select.value;
-        select.innerHTML = matchOptions;
-        if (activePlayers.some(p => String(p.id) === String(prev))) {
-          select.value = prev;
-        }
-      });
-
-      const mySelect = document.getElementById('myPlayerSelect');
-      if (mySelect) {
-        const analysisOptions =
-          '<option value="">선수 선택</option>' +
-          sortedPlayers.map(p => `<option value="${p.id}">${playerLabel(p)}</option>`).join('');
-        mySelect.innerHTML = analysisOptions;
-
-        if (myPlayerId && sortedPlayers.some(p => String(p.id) === String(myPlayerId))) {
-          mySelect.value = myPlayerId;
-        } else {
-          myPlayerId = '';
-          localStorage.removeItem(MY_PLAYER_STORAGE_KEY);
-          mySelect.value = '';
-        }
-      }
-    }
-
-    // 선수 등록
-    document.getElementById('playerForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const player = {
-        id: 'P_' + Date.now(),
-        name: document.getElementById('pName').value.trim(),
-        grade: document.getElementById('pGrade').value,
-        birth: Number(document.getElementById('pBirth').value),
-        gender: document.getElementById('pGender').value,
-        active: true,
-        createdAt: todayStr()
-      };
-
-      if (!player.name) return alert('이름을 입력해 주세요.');
-      if (isDuplicatePlayer(player)) {
-        return alert('동일한 이름·급수·생년·성별의 선수가 이미 등록되어 있습니다.');
-      }
-
-      players.push(player);
-      saveLocal();
-      renderPlayers();
-      updatePlayerDropdowns();
-      renderMyAnalysis();
-      e.target.reset();
-      await postData({ action: 'addPlayer', player });
     });
 
-    // 선수 수정
-    async function editPlayer(id) {
-      const player = getPlayer(id);
-      if (!player) return;
+    const tbody = document.getElementById('player-list-body');
+    tbody.innerHTML = '';
+    globalPlayers.forEach(p => {
+      tbody.innerHTML += `<tr><td>${p.name}</td><td>${p.grade}</td><td>${p.birth}</td><td>${p.gender}</td></tr>`;
+    });
+    document.getElementById('player-count').innerText = globalPlayers.length;
+  }
 
-      const name = prompt('이름', player.name);
-      if (name === null) return;
-      const trimmedName = name.trim();
-      if (!trimmedName) return alert('이름은 비워둘 수 없습니다.');
+  // 최근 경기 목록 렌더링
+  function renderMatches() {
+    const tbody = document.getElementById('recent-matches-body');
+    tbody.innerHTML = '';
+    // 최신순 15경기만 표시
+    const recent = [...globalMatches].reverse().slice(0, 15);
+    recent.forEach(m => {
+      const dateStr = String(m.date).substring(0, 10);
+      tbody.innerHTML += `
+        <tr>
+          <td>${dateStr.slice(5)}</td>
+          <td>${m.team1_p1}<br>${m.team1_p2}</td>
+          <td><b>${m.score1} : ${m.score2}</b></td>
+          <td>${m.team2_p1}<br>${m.team2_p2}</td>
+          <td>${m.note || '-'}</td>
+        </tr>`;
+    });
+  }
 
-      const grade = prompt('급수 (S, A, B, C, D)', player.grade);
-      if (grade === null) return;
-      const upperGrade = grade.trim().toUpperCase();
-      if (!['S', 'A', 'B', 'C', 'D'].includes(upperGrade)) {
-        return alert('급수는 S, A, B, C, D 중 하나여야 합니다.');
-      }
+  // 경기 결과 저장 (POST)
+  async function saveMatch() {
+    const date = document.getElementById('m-date').value;
+    const t1_p1 = document.getElementById('t1-p1').value;
+    const t1_p2 = document.getElementById('t1-p2').value;
+    const t2_p1 = document.getElementById('t2-p1').value;
+    const t2_p2 = document.getElementById('t2-p2').value;
+    const score1 = document.getElementById('t1-score').value;
+    const score2 = document.getElementById('t2-score').value;
+    const note = document.getElementById('m-note').value;
 
-      const birth = prompt('생년 (예: 1981)', String(player.birth));
-      if (birth === null) return;
-
-      const gender = prompt('성별 (남 또는 여)', player.gender);
-      if (gender === null || !['남', '여'].includes(gender.trim())) {
-        return alert('성별은 남 또는 여로 입력해 주세요.');
-      }
-
-      const updated = {
-        ...player,
-        name: trimmedName,
-        grade: upperGrade,
-        birth: Number(birth),
-        gender: gender.trim()
-      };
-
-      if (isDuplicatePlayer(updated, player.id)) {
-        return alert('동일한 선수 정보가 이미 존재합니다.');
-      }
-
-      Object.assign(player, updated);
-      saveLocal();
-      renderPlayers();
-      updatePlayerDropdowns();
-      renderMyAnalysis();
-      await postData({ action: 'updatePlayer', player });
+    if (!date || !t1_p1 || !t1_p2 || !t2_p1 || !t2_p2 || score1 === '' || score2 === '') {
+      return alert('날짜, 4명의 선수, 점수를 모두 입력해주세요.');
+    }
+    const players = [t1_p1, t1_p2, t2_p1, t2_p2];
+    if (new Set(players).size !== 4) {
+      return alert('한 경기에 동일한 선수가 중복 선택되었습니다.');
     }
 
-    // 선수 승급 (기존 비활성화 + 새 급수 등록)
-    async function promotePlayer(id) {
-      const player = getPlayer(id);
-      if (!player) return;
+    const btn = document.getElementById('btn-save-match');
+    btn.disabled = true; btn.innerText = '저장 중...';
 
-      const inputGrade = prompt('새 급수 입력 (S, A, B, C, D)', player.grade);
-      if (!inputGrade) return;
-      const newGrade = inputGrade.trim().toUpperCase();
-      if (!['S', 'A', 'B', 'C', 'D'].includes(newGrade)) {
-        return alert('급수는 S, A, B, C, D 중 하나여야 합니다.');
-      }
+    await sendPost({ action: 'addMatch', date, team1_p1: t1_p1, team1_p2: t1_p2, team2_p1: t2_p1, team2_p2: t2_p2, score1, score2, note });
+    
+    document.getElementById('t2-score').value = '';
+    document.getElementById('m-note').value = '';
+    btn.disabled = false; btn.innerText = '경기 결과 저장';
+    fetchData();
+  }
 
-      const candidate = { ...player, grade: newGrade };
-      if (isDuplicatePlayer(candidate, player.id)) {
-        return alert('해당 급수로 이미 등록된 선수입니다.');
-      }
+  // 신규 선수 저장 (POST)
+  async function savePlayer() {
+    const name = document.getElementById('p-name').value.trim();
+    const grade = document.getElementById('p-grade').value;
+    const birth = document.getElementById('p-birth').value;
+    const gender = document.getElementById('p-gender').value;
 
-      player.active = false;
-      const newPlayer = {
-        id: 'P_' + Date.now(),
-        name: player.name,
-        grade: newGrade,
-        birth: player.birth,
-        gender: player.gender,
-        active: true,
-        createdAt: todayStr()
-      };
+    if (!name || !birth) return alert('이름과 출생연도를 입력해주세요.');
+    if (globalPlayers.some(p => p.name === name)) return alert('이미 등록된 이름입니다.');
 
-      players.push(newPlayer);
-      saveLocal();
-      renderPlayers();
-      updatePlayerDropdowns();
-      renderMyAnalysis();
+    const btn = document.getElementById('btn-save-player');
+    btn.disabled = true; btn.innerText = '등록 중...';
 
-      await postData({ action: 'addPlayer', player: newPlayer });
-      await postData({ action: 'togglePlayerActive', id: player.id, active: false });
+    await sendPost({ action: 'addPlayer', name, grade, birth, gender });
+
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-birth').value = '';
+    btn.disabled = false; btn.innerText = '선수 추가하기';
+    fetchData();
+  }
+
+  // 공통 POST 전송 함수
+  async function sendPost(payload) {
+    try {
+      await fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      alert('저장 중 오류가 발생했습니다.');
+      console.error(err);
     }
+  }
 
-    // 활성/비활성 전환
-    async function togglePlayer(id) {
-      const player = getPlayer(id);
-      if (!player) return;
-      player.active = !player.active;
-      saveLocal();
-      renderPlayers();
-      updatePlayerDropdowns();
-      renderMyAnalysis();
-      await postData({ action: 'togglePlayerActive', id: player.id, active: player.active });
-    }
+  // 데이터 분석 알고리즘
+  function renderAnalysis() {
+    document.getElementById('stat-total-matches').innerText = globalMatches.length;
+    document.getElementById('stat-active-players').innerText = globalPlayers.length;
 
-    function renderPlayers() {
-      const showInactive = document.getElementById('showInactive').checked;
-      const list = showInactive ? players : players.filter(p => p.active);
+    if (globalMatches.length === 0) return;
 
-      if (!list.length) {
-        document.getElementById('playersList').innerHTML =
-          '<div class="text-slate-400 text-sm">등록된 선수가 없습니다.</div>';
-        return;
-      }
+    let totalDiff = 0;
+    let playerStats = {};
+    let pairStats = {};
 
-      document.getElementById('playersList').innerHTML = list
-        .map(
-          p => `
-          <div class="border-b last:border-b-0 py-3 flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <div class="font-semibold">${p.name}</div>
-              <div class="text-xs text-slate-500">
-                ${p.grade}조 · ${p.birth}년생 · ${p.gender}
-                ${!p.active ? '<span class="text-rose-500 font-semibold ml-1">[비활성]</span>' : ''}
-              </div>
-            </div>
-            <div class="space-x-1">
-              <button type="button" onclick="editPlayer('${p.id}')" class="px-2.5 py-1 text-xs bg-amber-100 hover:bg-amber-200 rounded">수정</button>
-              <button type="button" onclick="promotePlayer('${p.id}')" class="px-2.5 py-1 text-xs bg-blue-100 hover:bg-blue-200 rounded">승급</button>
-              <button type="button" onclick="togglePlayer('${p.id}')" class="px-2.5 py-1 text-xs bg-slate-200 hover:bg-slate-300 rounded">
-                ${p.active ? '비활성' : '복구'}
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    // 경기 폼 초기화
-    function resetMatchForm() {
-      editingMatchId = null;
-      document.getElementById('matchFormTitle').textContent = '경기 등록';
-      document.getElementById('matchSubmitBtn').textContent = '경기 저장';
-      document.getElementById('cancelEditMatchBtn').classList.add('hidden');
-      document.getElementById('matchDate').value = todayStr();
-      document.getElementById('teamA1').value = '';
-      document.getElementById('teamA2').value = '';
-      document.getElementById('teamB1').value = '';
-      document.getElementById('teamB2').value = '';
-      document.getElementById('scoreA').value = 21;
-      document.getElementById('scoreB').value = 18;
-      document.getElementById('matchMemo').value = '';
-    }
-
-    // 경기 등록 및 수정 저장
-    document.getElementById('matchForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const date = document.getElementById('matchDate').value;
-      const teamA = [
-        document.getElementById('teamA1').value,
-        document.getElementById('teamA2').value
-      ];
-      const teamB = [
-        document.getElementById('teamB1').value,
-        document.getElementById('teamB2').value
-      ];
-      const scoreA = Number(document.getElementById('scoreA').value);
-      const scoreB = Number(document.getElementById('scoreB').value);
-      const memo = document.getElementById('matchMemo').value.trim();
-
-      const allSelected = [...teamA, ...teamB];
-      if (allSelected.some(id => !id)) {
-        return alert('A팀 2명과 B팀 2명을 모두 선택해 주세요.');
-      }
-      if (new Set(allSelected).size !== 4) {
-        return alert('한 경기에 같은 선수가 중복으로 들어갈 수 없습니다.');
-      }
-      if (Number.isNaN(scoreA) || Number.isNaN(scoreB) || scoreA < 0 || scoreB < 0) {
-        return alert('점수는 0 이상의 숫자로 입력해 주세요.');
-      }
-
-      if (editingMatchId) {
-        const idx = matches.findIndex(m => String(m.id) === String(editingMatchId));
-        if (idx !== -1) {
-          const updatedMatch = {
-            ...matches[idx],
-            date,
-            teamA,
-            teamB,
-            scoreA,
-            scoreB,
-            memo
-          };
-          matches[idx] = updatedMatch;
-          matches.sort((a, b) => b.date.localeCompare(a.date));
-          saveLocal();
-          renderMatches();
-          renderMyAnalysis();
-          resetMatchForm();
-          await postData({ action: 'updateMatch', match: updatedMatch });
-          return;
-        }
-      }
-
-      const match = {
-        id: 'M_' + Date.now(),
-        date,
-        teamA,
-        teamB,
-        scoreA,
-        scoreB,
-        memo,
-        createdAt: todayStr()
-      };
-
-      matches.unshift(match);
-      matches.sort((a, b) => b.date.localeCompare(a.date));
-      saveLocal();
-      renderMatches();
-      renderMyAnalysis();
-      resetMatchForm();
-      await postData({ action: 'addMatch', match });
+    // 선수 객체 초기화
+    globalPlayers.forEach(p => {
+      playerStats[p.name] = { name: p.name, grade: p.grade, games: 0, wins: 0, diff: 0 };
     });
 
-    // 경기 수정 모드 진입
-    function editMatch(id) {
-      const m = matches.find(item => String(item.id) === String(id));
-      if (!m) return;
+    globalMatches.forEach(m => {
+      const s1 = Number(m.score1);
+      const s2 = Number(m.score2);
+      totalDiff += Math.abs(s1 - s2);
+      const t1Win = s1 > s2;
 
-      editingMatchId = m.id;
-      showTab('match');
-      document.getElementById('matchFormTitle').textContent = '경기 수정';
-      document.getElementById('matchSubmitBtn').textContent = '수정 내용 저장';
-      document.getElementById('cancelEditMatchBtn').classList.remove('hidden');
-
-      document.getElementById('matchDate').value = m.date;
-      document.getElementById('teamA1').value = m.teamA[0] || '';
-      document.getElementById('teamA2').value = m.teamA[1] || '';
-      document.getElementById('teamB1').value = m.teamB[0] || '';
-      document.getElementById('teamB2').value = m.teamB[1] || '';
-      document.getElementById('scoreA').value = m.scoreA;
-      document.getElementById('scoreB').value = m.scoreB;
-      document.getElementById('matchMemo').value = m.memo || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // 경기 삭제
-    async function deleteMatch(id) {
-      if (!confirm('이 경기 기록을 삭제하시겠습니까?')) return;
-      matches = matches.filter(m => String(m.id) !== String(id));
-      if (String(editingMatchId) === String(id)) resetMatchForm();
-      saveLocal();
-      renderMatches();
-      renderMyAnalysis();
-      await postData({ action: 'deleteMatch', id });
-    }
-
-    function renderMatches() {
-      const container = document.getElementById('recentMatches');
-      if (!matches.length) {
-        container.innerHTML = '<div class="text-slate-400 text-sm">등록된 경기가 없습니다.</div>';
-        return;
-      }
-
-      const nameOf = id => getPlayer(id)?.name || '(알 수 없음)';
-
-      container.innerHTML = matches
-        .slice(0, 30)
-        .map(m => {
-          const aWin = m.scoreA > m.scoreB;
-          const bWin = m.scoreB > m.scoreA;
-          return `
-            <div class="border-b last:border-b-0 py-3 flex flex-wrap justify-between items-center gap-2">
-              <div>
-                <div class="text-xs text-slate-500">
-                  ${m.date}${m.memo ? ' · ' + m.memo : ''}
-                </div>
-                <div class="font-medium mt-0.5">
-                  <span class="${aWin ? 'text-emerald-700 font-bold' : ''}">
-                    ${nameOf(m.teamA[0])} / ${nameOf(m.teamA[1])}
-                  </span>
-                  <span class="mx-2 font-bold px-2 py-0.5 bg-slate-100 rounded">
-                    ${m.scoreA} : ${m.scoreB}
-                  </span>
-                  <span class="${bWin ? 'text-blue-700 font-bold' : ''}">
-                    ${nameOf(m.teamB[0])} / ${nameOf(m.teamB[1])}
-                  </span>
-                </div>
-              </div>
-              <div class="space-x-1">
-                <button type="button" onclick="editMatch('${m.id}')" class="text-xs px-2.5 py-1 bg-blue-100 hover:bg-blue-200 rounded">수정</button>
-                <button type="button" onclick="deleteMatch('${m.id}')" class="text-xs px-2.5 py-1 bg-red-100 hover:bg-red-200 rounded">삭제</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    // 내 경기 종합 분석
-    function onMyPlayerChange() {
-      const el = document.getElementById('myPlayerSelect');
-      myPlayerId = el ? el.value : '';
-      if (myPlayerId) {
-        localStorage.setItem(MY_PLAYER_STORAGE_KEY, myPlayerId);
-      } else {
-        localStorage.removeItem(MY_PLAYER_STORAGE_KEY);
-      }
-      renderMyAnalysis();
-    }
-
-    function getMyMatches(pid) {
-      if (!pid || !Array.isArray(matches)) return [];
-      const targetId = String(pid);
-      return matches
-        .filter(
-          m =>
-            Array.isArray(m.teamA) &&
-            Array.isArray(m.teamB) &&
-            (m.teamA.map(String).includes(targetId) || m.teamB.map(String).includes(targetId))
-        )
-        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-        .map(m => {
-          const teamA = m.teamA.map(String);
-          const teamB = m.teamB.map(String);
-          const inA = teamA.includes(targetId);
-          const myTeam = inA ? teamA : teamB;
-          const oppTeam = inA ? teamB : teamA;
-          const myScore = Number(inA ? m.scoreA : m.scoreB) || 0;
-          const oppScore = Number(inA ? m.scoreB : m.scoreA) || 0;
-          const partnerId = myTeam.find(id => id !== targetId) || '';
-          const result = myScore > oppScore ? 'W' : myScore < oppScore ? 'L' : 'D';
-          return {
-            ...m,
-            myScore,
-            oppScore,
-            diff: myScore - oppScore,
-            margin: Math.abs(myScore - oppScore),
-            partnerId,
-            oppTeam,
-            result
-          };
-        });
-    }
-
-    function summarizeList(list) {
-      const games = list.length;
-      const wins = list.filter(x => x.result === 'W').length;
-      const losses = list.filter(x => x.result === 'L').length;
-      const draws = list.filter(x => x.result === 'D').length;
-      const rate = games ? Math.round((wins / games) * 100) : 0;
-      const diff = list.reduce((acc, x) => acc + x.diff, 0);
-      const avgFor = games ? (list.reduce((acc, x) => acc + x.myScore, 0) / games).toFixed(1) : '0.0';
-      const avgAgainst = games ? (list.reduce((acc, x) => acc + x.oppScore, 0) / games).toFixed(1) : '0.0';
-      return { games, wins, losses, draws, rate, diff, avgFor, avgAgainst };
-    }
-
-    function formatDiff(diff) {
-      return diff > 0 ? `+${diff}` : `${diff}`;
-    }
-
-    function renderStatRows(entries, nameResolver, emptyText) {
-      if (!entries.length) {
-        return `<div class="text-slate-400">${emptyText}</div>`;
-      }
-      return entries
-        .map(([key, s]) => {
-          const rate = s.games ? Math.round((s.wins / s.games) * 100) : 0;
-          return `
-            <div class="flex justify-between items-center py-2 border-b last:border-b-0 gap-2">
-              <span class="font-medium">${nameResolver(key)}</span>
-              <span class="text-xs text-slate-600 text-right">
-                ${s.games}전 ${s.wins}승 ${s.losses}패${s.draws ? ` ${s.draws}무` : ''} (${rate}%) · 득실 ${formatDiff(s.diff)}
-              </span>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function renderMyAnalysis() {
-      const summaryEl = document.getElementById('mySummaryCards');
-      const formEl = document.getElementById('recentFormResult');
-      const marginEl = document.getElementById('marginPatternResult');
-      const partnerEl = document.getElementById('myPartnerResult');
-      const oppEl = document.getElementById('myOpponentResult');
-      const monthlyEl = document.getElementById('monthlyTrendResult');
-      if (!summaryEl || !formEl || !marginEl || !partnerEl || !oppEl || !monthlyEl) return;
-
-      if (!myPlayerId) {
-        summaryEl.innerHTML = '';
-        const msg = '<div class="text-slate-400">상단에서 내 선수를 선택하세요.</div>';
-        formEl.innerHTML = msg;
-        marginEl.innerHTML = msg;
-        partnerEl.innerHTML = msg;
-        oppEl.innerHTML = msg;
-        monthlyEl.innerHTML = msg;
-        return;
-      }
-
-      const myMatches = getMyMatches(myPlayerId);
-      const total = summarizeList(myMatches);
-
-      summaryEl.innerHTML = `
-        <div class="bg-white rounded-xl shadow p-3.5">
-          <div class="text-xs text-slate-500">총 경기</div>
-          <div class="text-xl font-bold mt-1">${total.games}전</div>
-          <div class="text-xs text-slate-500 mt-0.5">${total.wins}승 ${total.losses}패${total.draws ? ` ${total.draws}무` : ''}</div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-3.5">
-          <div class="text-xs text-slate-500">승률</div>
-          <div class="text-xl font-bold text-emerald-700 mt-1">${total.rate}%</div>
-          <div class="text-xs text-slate-500 mt-0.5">누적 승률</div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-3.5">
-          <div class="text-xs text-slate-500">누적 득실차</div>
-          <div class="text-xl font-bold mt-1 ${total.diff >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatDiff(total.diff)}</div>
-          <div class="text-xs text-slate-500 mt-0.5">득점 - 실점</div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-3.5">
-          <div class="text-xs text-slate-500">평균 득점</div>
-          <div class="text-xl font-bold mt-1">${total.avgFor}점</div>
-          <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
-        </div>
-        <div class="bg-white rounded-xl shadow p-3.5 col-span-2 md:col-span-1">
-          <div class="text-xs text-slate-500">평균 실점</div>
-          <div class="text-xl font-bold mt-1">${total.avgAgainst}점</div>
-          <div class="text-xs text-slate-500 mt-0.5">경기당 평균</div>
-        </div>
-      `;
-
-      if (!myMatches.length) {
-        const empty = '<div class="text-slate-400">내 경기 기록이 없습니다.</div>';
-        formEl.innerHTML = empty;
-        marginEl.innerHTML = empty;
-        partnerEl.innerHTML = empty;
-        oppEl.innerHTML = empty;
-        monthlyEl.innerHTML = empty;
-        return;
-      }
-
-      const last5 = summarizeList(myMatches.slice(0, 5));
-      const last10 = summarizeList(myMatches.slice(0, 10));
-      const badges = myMatches
-        .slice(0, 8)
-        .map(m => {
-          const cls =
-            m.result === 'W'
-              ? 'bg-emerald-100 text-emerald-800'
-              : m.result === 'L'
-              ? 'bg-rose-100 text-rose-800'
-              : 'bg-slate-200 text-slate-700';
-          const label = m.result === 'W' ? '승' : m.result === 'L' ? '패' : '무';
-          return `<span class="px-2 py-0.5 rounded text-xs font-semibold ${cls}" title="${m.date} (${m.myScore}:${m.oppScore})">${label}</span>`;
-        })
-        .join('');
-
-      formEl.innerHTML = `
-        <div class="flex justify-between py-2 border-b">
-          <span class="font-medium">최근 5경기</span>
-          <span class="text-xs text-slate-600">${last5.games}전 ${last5.wins}승 ${last5.losses}패 (${last5.rate}%) · 득실 ${formatDiff(last5.diff)}</span>
-        </div>
-        <div class="flex justify-between py-2 border-b">
-          <span class="font-medium">최근 10경기</span>
-          <span class="text-xs text-slate-600">${last10.games}전 ${last10.wins}승 ${last10.losses}패 (${last10.rate}%) · 득실 ${formatDiff(last10.diff)}</span>
-        </div>
-        <div class="pt-2">
-          <div class="text-xs text-slate-500 mb-1.5">최근 흐름 (최신순 최대 8경기)</div>
-          <div class="flex flex-wrap gap-1.5">${badges}</div>
-        </div>
-      `;
-
-      const closeMatches = myMatches.filter(m => m.margin <= 2);
-      const midMatches = myMatches.filter(m => m.margin >= 3 && m.margin <= 7);
-      const bigMatches = myMatches.filter(m => m.margin >= 8);
-      const marginRows = [
-        ['접전 (1~2점 차)', summarizeList(closeMatches)],
-        ['일반 승부 (3~7점 차)', summarizeList(midMatches)],
-        ['큰 점수 차 (8점 이상)', summarizeList(bigMatches)]
-      ];
-      marginEl.innerHTML = marginRows
-        .map(
-          ([label, s]) => `
-          <div class="flex justify-between items-center py-2 border-b last:border-b-0">
-            <span class="font-medium">${label}</span>
-            <span class="text-xs text-slate-600">${s.games}전 ${s.wins}승 ${s.losses}패 (${s.rate}%) · 득실 ${formatDiff(s.diff)}</span>
-          </div>
-        `
-        )
-        .join('');
-
-      const partnerStats = {};
-      myMatches.forEach(m => {
-        if (!m.partnerId) return;
-        if (!partnerStats[m.partnerId]) partnerStats[m.partnerId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-        const s = partnerStats[m.partnerId];
-        s.games += 1;
-        s.diff += m.diff;
-        if (m.result === 'W') s.wins += 1;
-        else if (m.result === 'L') s.losses += 1;
-        else s.draws += 1;
+      // 개인 기록 누적
+      [m.team1_p1, m.team1_p2].forEach(name => {
+        if (playerStats[name]) {
+          playerStats[name].games++;
+          if (t1Win) playerStats[name].wins++;
+          playerStats[name].diff += (s1 - s2);
+        }
       });
-      partnerEl.innerHTML = renderStatRows(
-        Object.entries(partnerStats).sort((a, b) => b[1].games - a[1].games),
-        id => getPlayer(id)?.name || id,
-        '함께 뛴 파트너 기록이 없습니다.'
-      );
-
-      const oppStats = {};
-      myMatches.forEach(m => {
-        m.oppTeam.forEach(oppId => {
-          if (!oppStats[oppId]) oppStats[oppId] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-          const s = oppStats[oppId];
-          s.games += 1;
-          s.diff += m.diff;
-          if (m.result === 'W') s.wins += 1;
-          else if (m.result === 'L') s.losses += 1;
-          else s.draws += 1;
-        });
+      [m.team2_p1, m.team2_p2].forEach(name => {
+        if (playerStats[name]) {
+          playerStats[name].games++;
+          if (!t1Win) playerStats[name].wins++;
+          playerStats[name].diff += (s2 - s1);
+        }
       });
-      oppEl.innerHTML = renderStatRows(
-        Object.entries(oppStats).sort((a, b) => b[1].games - a[1].games),
-        id => getPlayer(id)?.name || id,
-        '상대 전적 기록이 없습니다.'
-      );
 
-      const monthStats = {};
-      myMatches.forEach(m => {
-        const ym = String(m.date || '').slice(0, 7) || '미상';
-        if (!monthStats[ym]) monthStats[ym] = { games: 0, wins: 0, losses: 0, draws: 0, diff: 0 };
-        const s = monthStats[ym];
-        s.games += 1;
-        s.diff += m.diff;
-        if (m.result === 'W') s.wins += 1;
-        else if (m.result === 'L') s.losses += 1;
-        else s.draws += 1;
-      });
-      monthlyEl.innerHTML = renderStatRows(
-        Object.entries(monthStats).sort((a, b) => b[0].localeCompare(a[0])),
-        ym => ym,
-        '월별 경기 기록이 없습니다.'
-      );
-    }
+      // 파트너 조합 기록 누적 (이름 가나다순 정렬하여 키 생성)
+      const pair1 = [m.team1_p1, m.team1_p2].sort().join(' & ');
+      const pair2 = [m.team2_p1, m.team2_p2].sort().join(' & ');
 
-    function renderAll() {
-      renderPlayers();
-      renderMatches();
-      updatePlayerDropdowns();
-      renderMyAnalysis();
-    }
+      if (!pairStats[pair1]) pairStats[pair1] = { games: 0, wins: 0 };
+      pairStats[pair1].games++;
+      if (t1Win) pairStats[pair1].wins++;
 
-    renderAll();
-    syncFromSheet(false);
-  </script>
+      if (!pairStats[pair2]) pairStats[pair2] = { games: 0, wins: 0 };
+      pairStats[pair2].games++;
+      if (!t1Win) pairStats[pair2].wins++;
+    });
+
+    document.getElementById('stat-avg-diff').innerText = (totalDiff / globalMatches.length).toFixed(1) + '점';
+
+    // 1. 개인 승률 순위표 렌더링
+    const ranked = Object.values(playerStats)
+      .filter(p => p.games > 0)
+      .sort((a, b) => (b.wins / b.games) - (a.wins / a.games) || b.diff - a.diff);
+
+    const rankBody = document.getElementById('ranking-body');
+    rankBody.innerHTML = '';
+    ranked.forEach((p, idx) => {
+      const rate = Math.round((p.wins / p.games) * 100);
+      const diffSign = p.diff > 0 ? `+${p.diff}` : p.diff;
+      rankBody.innerHTML += `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><b>${p.name}</b>(${p.grade})</td>
+          <td>${p.games}전 ${p.wins}승 ${p.games - p.wins}패</td>
+          <td><b>${rate}%</b></td>
+          <td>${diffSign}</td>
+        </tr>`;
+    });
+
+    // 2. 파트너 조합 순위 렌더링
+    const bestPairs = Object.entries(pairStats)
+      .filter(([_, stat]) => stat.games >= 2)
+      .sort((a, b) => (b[1].wins / b[1].games) - (a[1].wins / a[1].games) || b[1].games - a[1].games);
+
+    const partnerBody = document.getElementById('partner-body');
+    partnerBody.innerHTML = bestPairs.length ? '' : '<tr><td colspan="3">2경기 이상 함께 뛴 파트너 데이터가 아직 없습니다.</td></tr>';
+    bestPairs.forEach(([pairName, stat]) => {
+      const rate = Math.round((stat.wins / stat.games) * 100);
+      partnerBody.innerHTML += `
+        <tr>
+          <td><b>${pairName}</b></td>
+          <td>${stat.games}전 ${stat.wins}승</td>
+          <td><b>${rate}%</b></td>
+        </tr>`;
+    });
+  }
+</script>
 </body>
 </html>
